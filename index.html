@@ -449,7 +449,7 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
           <div class="op-eg">Examples: ChatGPT (GPT-4/5), Claude Sonnet/Opus, Gemini Pro/Ultra.</div>
           <label class="reasoning-toggle">
             <input type="checkbox" id="reasoningChk">
-            <span>Reasoning mode <span class="reasoning-hint">— multiply energy ×30<i class="tip" tabindex="0" data-tip="Reasoning models (o-series, Claude with extended thinking, DeepSeek R1, gpt-oss reasoning, Gemini Deep Think) use ~30× more energy on average than the same query without reasoning — and up to 150–700× per HF AI Energy Score v2 (June 2026 leaderboard) due to long chains of thought.">?</i></span></span>
+            <span>Reasoning mode <span class="reasoning-hint">— multiply energy ×13<i class="tip" tabindex="0" data-tip="Reasoning / extended-thinking modes (o-series, Claude extended thinking, DeepSeek R1, Gemini Deep Think) generate far more tokens. ×13 is the production-realistic estimate from Oviedo et al. (Joule, 2026): a query ~15× longer raises median energy 13× (0.31 → 3.91 Wh) under batched, optimized serving. Unbatched lab measurements run higher — HF AI Energy Score v2 (Dec 2025) finds reasoning models use ~30× more than non-reasoning models on average, and 150–700× for the same model with reasoning switched on.">?</i></span></span>
           </label>
         </div>
 
@@ -675,12 +675,13 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
   <div class="sources">
     <strong>About the numbers.</strong> Estimates are mid-range public figures and should be read as order-of-magnitude — actual costs vary widely by hardware, datacenter PUE, model architecture, batch size, and grid mix.<br>
     <span class="detail-block">
-      <strong>Inference per-query energy.</strong> Model-picker figures for open models are measured values from Hugging Face's <a href="https://huggingface.github.io/AIEnergyScore/" target="_blank" rel="noopener">AI Energy Score</a> leaderboard (GPU energy, NVIDIA H100, refreshed Dec 2025), converted to a full-datacenter estimate (×1.5 for CPU/RAM, networking, and PUE). Proprietary-model figures are estimates anchored to those measurements and to two hyperscaler disclosures published in 2025: Google's <a href="https://services.google.com/fh/files/misc/measuring_the_environmental_impact_of_delivering_ai_at_google_scale.pdf" target="_blank" rel="noopener">Gemini environmental disclosure</a> (~0.24 Wh + 0.26 mL per median text prompt) and Sam Altman's <a href="https://www.datacenterdynamics.com/en/news/sam-altman-chatgpt-queries-consume-034-watt-hours-of-electricity-and-0000085-gallons-of-water/" target="_blank" rel="noopener">ChatGPT per-query figure</a> (~0.34 Wh + 0.32 mL per query, June 2025) — close agreement between the two independent disclosures. Earlier benchmarks: Luccioni, Jernite &amp; Strubell (2024), <a href="https://arxiv.org/abs/2311.16863" target="_blank" rel="noopener">“Power Hungry Processing,”</a> and de Vries (2023), <a href="https://www.cell.com/joule/fulltext/S2542-4351(23)00365-3" target="_blank" rel="noopener">Joule</a>. Video estimate (~50 Wh/sec) is a rough public extrapolation pending audited figures.<br>
+      <strong>Inference per-query energy.</strong> Model-picker figures for open models are measured values from Hugging Face's <a href="https://huggingface.github.io/AIEnergyScore/" target="_blank" rel="noopener">AI Energy Score</a> leaderboard (GPU energy, NVIDIA H100, refreshed Dec 2025), converted to a full-datacenter estimate (×1.5 for CPU/RAM, networking, and PUE). Proprietary-model figures are estimates anchored to those measurements and to two hyperscaler disclosures published in 2025: Google's <a href="https://services.google.com/fh/files/misc/measuring_the_environmental_impact_of_delivering_ai_at_google_scale.pdf" target="_blank" rel="noopener">Gemini environmental disclosure</a> (~0.24 Wh + 0.26 mL per median text prompt) and Sam Altman's <a href="https://www.datacenterdynamics.com/en/news/sam-altman-chatgpt-queries-consume-034-watt-hours-of-electricity-and-0000085-gallons-of-water/" target="_blank" rel="noopener">ChatGPT per-query figure</a> (~0.34 Wh + 0.32 mL per query, June 2025) — close agreement between the two independent disclosures (Google's <a href="https://sustainability.google/reports/google-2026-environmental-report/" target="_blank" rel="noopener">2026 Environmental Report</a> did not revise the per-prompt figure). An independent bottom-up estimate, Oviedo et al. (2026), <a href="https://www.sciencedirect.com/science/article/pii/S2542435126001145" target="_blank" rel="noopener">“Energy use of AI inference, efficiency pathways, and test-time scaling”</a> (Joule), puts frontier-scale models (&gt;200B params, H100, production batching) at a median 0.31 Wh/query (IQR 0.16–0.60) and 3.91 Wh for long reasoning queries — the basis for the ×13 reasoning multiplier. The tool's “Detailed AI answer” default (3 Wh) sits well above these figures and should be read as a conservative, upper-range estimate. Earlier benchmarks: Luccioni, Jernite &amp; Strubell (2024), <a href="https://arxiv.org/abs/2311.16863" target="_blank" rel="noopener">“Power Hungry Processing,”</a> and de Vries (2023), <a href="https://www.cell.com/joule/fulltext/S2542-4351(23)00365-3" target="_blank" rel="noopener">Joule</a>. Video estimate (~50 Wh/sec) is a rough public extrapolation pending audited figures.<br>
       <strong>AI agent tasks.</strong> An agent run is a chain of model calls plus tool invocations. We estimate ~10 calls per quick task (≈20 Wh) and ~100 calls per complex task (≈250 Wh), assuming a mix of small and frontier-class models. Per-task energy is highly task-dependent — published audits are scarce. See Stojkovic et al. (2024), <a href="https://arxiv.org/abs/2407.12480" target="_blank" rel="noopener">“Towards Greener LLM Serving,”</a> and Hugging Face's <a href="https://huggingface.co/blog/sasha/ai-environment-primer" target="_blank" rel="noopener">AI environmental impact primer</a> for related context.<br>
       <strong>Training.</strong> Patterson et al. (2021), <a href="https://arxiv.org/abs/2104.10350" target="_blank" rel="noopener">“Carbon Emissions and Large Neural Network Training”</a> &amp; Patterson et al. (2022), <a href="https://arxiv.org/abs/2204.05149" target="_blank" rel="noopener">“The Carbon Footprint of Machine Learning Training Will Plateau, Then Shrink.”</a> GPT-3: ≈1,287 MWh, 552 t CO₂; BERT-base: ≈1.5 MWh. Llama 2 70B: ≈688 MWh (<a href="https://arxiv.org/abs/2307.09288" target="_blank" rel="noopener">Meta Llama 2 paper</a>). Frontier (GPT-4-class) ≈50,000 MWh per <a href="https://epoch.ai/" target="_blank" rel="noopener">Epoch AI</a> compute estimates.<br>
-      <strong>Water.</strong> Modeled as energy × (climate-banded on-site WUE + region EWIF). On-site WUE bands — cold 0.2, cool 0.55, warm 0.85, hot-humid 1.4, hot-arid 1.75 L/kWh — sit inside Ren et al.'s reported 1–9 L/kWh weather-dependent range and are anchored to Microsoft's reported FY24 global average of 0.30 L/kWh (May 2025 sustainability report, down from FY21's 0.49) alongside Google's 1.0 L/kWh. Off-site EWIF comes from Li, Yang, Islam &amp; Ren (2025), <a href="https://dl.acm.org/doi/10.1145/3724499" target="_blank" rel="noopener">“Making AI Less Thirsty”</a> (CACM) — Table 1 publishes EWIF for 8 U.S. states (e.g., Texas 1.29, Virginia 2.39, Washington 9.50) and 9 countries (e.g., Ireland 1.48, Australia 4.26, Sweden 6.02). Values for other regions are derived from regional grid mix weighted by <a href="https://www.nrel.gov/docs/fy11osti/50900.pdf" target="_blank" rel="noopener">Macknick et al. (NREL)</a> technology water-consumption factors. U.S. national average 3.14 L/kWh; LBNL 2024 reports 4.35 L/kWh as a more recent figure.<br>
-      <strong>Grid carbon intensity (gCO₂/kWh).</strong> Countries: <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener">Ember Yearly Electricity Data 2024</a> and <a href="https://www.iea.org/data-and-statistics/data-product/electricity-information" target="_blank" rel="noopener">IEA Electricity Information 2024</a> (2023 generation averages). US states: <a href="https://cornerstonedata.org/blog/egrid2024" target="_blank" rel="noopener">Cornerstone eGRID2024 community release</a> (March 2026; subregion-level changes applied — NPCC Upstate NY +13%, SPP North −10%, others ~−3%; pending official EPA eGRID2024). Canadian provinces: <a href="https://www.cer-rec.gc.ca/en/data-analysis/canada-energy-future/" target="_blank" rel="noopener">Canada Energy Regulator</a> and <a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/inventory.html" target="_blank" rel="noopener">National Inventory Report 2023</a>. Australian states: <a href="https://www.dcceew.gov.au/climate-change/publications/national-greenhouse-accounts-factors" target="_blank" rel="noopener">DCCEEW National Greenhouse Accounts 2023</a>. China regional grids: Ministry of Ecology &amp; Environment baseline emission factors. This tool uses <em>average</em> (not marginal) emission factors — the consensus basis for carbon accounting; see <a href="https://www.electricitymaps.com/content/marginal-vs-average-real-time-decision-making" target="_blank" rel="noopener">Electricity Maps</a> and the GHG Protocol Scope 2 Guidance.<br>
+      <strong>Water.</strong> Modeled as energy × (climate-banded on-site WUE + region EWIF). On-site WUE bands — cold 0.2, cool 0.55, warm 0.85, hot-humid 1.4, hot-arid 1.75 L/kWh — sit inside Ren et al.'s reported 1–9 L/kWh weather-dependent range and are anchored to Microsoft's reported global average WUE — 0.30 L/kWh in FY24 and 0.27 L/kWh in FY25 (<a href="https://www.microsoft.com/en-us/corporate-responsibility/topics/sustainability/report/" target="_blank" rel="noopener">2026 Environmental Sustainability Report</a>) — alongside Google's 1.0 L/kWh. Bands were not changed for the FY25 figure (−10%, within band uncertainty). Off-site EWIF comes from Li, Yang, Islam &amp; Ren (2025), <a href="https://dl.acm.org/doi/10.1145/3724499" target="_blank" rel="noopener">“Making AI Less Thirsty”</a> (CACM) — Table 1 publishes EWIF for 8 U.S. states (e.g., Texas 1.29, Virginia 2.39, Washington 9.50) and 9 countries (e.g., Ireland 1.48, Australia 4.26, Sweden 6.02). Values for other regions are derived from regional grid mix weighted by <a href="https://www.nrel.gov/docs/fy11osti/50900.pdf" target="_blank" rel="noopener">Macknick et al. (NREL)</a> technology water-consumption factors. U.S. national average 3.14 L/kWh; LBNL's 2024 report gives 4.35 L/kWh as a more recent figure (its <a href="https://datacenters.lbl.gov/publications/united-states-data-center-energy-2025" target="_blank" rel="noopener">2025 Update</a>, June 2026, revises electricity projections; the indirect-water factor here is unchanged pending review).<br>
+      <strong>Grid carbon intensity (gCO₂/kWh).</strong> Countries: <a href="https://ember-energy.org/data/yearly-electricity-data/" target="_blank" rel="noopener">Ember Yearly Electricity Data</a> (15 Sep 2026 release; 2025 generation averages; Saudi Arabia &amp; UAE 2024, Ukraine 2022). Ember reports <em>lifecycle</em> intensity (includes upstream fuel supply), which runs higher than combustion-only factors; the US and Canada country figures are therefore pinned to the combustion-basis averages of their sub-national tables (Ember lifecycle: US 384, Canada 191). US states: <a href="https://cornerstonedata.org/blog/egrid2024" target="_blank" rel="noopener">Cornerstone eGRID2024 community release</a> (March 2026; subregion-level changes applied — NPCC Upstate NY +13%, SPP North −10%, others ~−3%; pending official EPA eGRID2024). Canadian provinces: <a href="https://www.cer-rec.gc.ca/en/data-analysis/canada-energy-future/" target="_blank" rel="noopener">Canada Energy Regulator</a> and <a href="https://www.canada.ca/en/environment-climate-change/services/climate-change/greenhouse-gas-emissions/inventory.html" target="_blank" rel="noopener">National Inventory Report 2023</a>. Australian states: <a href="https://www.dcceew.gov.au/climate-change/publications/national-greenhouse-accounts-factors" target="_blank" rel="noopener">DCCEEW National Greenhouse Accounts 2023</a>. China regional grids: Ministry of Ecology &amp; Environment baseline emission factors. This tool uses <em>average</em> (not marginal) emission factors — the consensus basis for carbon accounting; see <a href="https://www.electricitymaps.com/content/marginal-vs-average-real-time-decision-making" target="_blank" rel="noopener">Electricity Maps</a> and the GHG Protocol Scope 2 Guidance.<br>
       <strong>Compute (data center) location.</strong> The artifact cannot directly observe which region served a given query — major consumer AI products don't expose that to end users. The presets are <em>likely served from</em> estimates based on public statements about provider infrastructure (<a href="https://aws.amazon.com/blogs/aws/aws-bedrock-anthropic-claude/" target="_blank" rel="noopener">AWS Bedrock/Anthropic</a>, <a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models" target="_blank" rel="noopener">Azure OpenAI region availability</a>, <a href="https://cloud.google.com/vertex-ai/generative-ai/docs/learn/locations" target="_blank" rel="noopener">GCP Vertex AI regions</a>). Region-level grid intensity for cloud regions is approximated from the local state/country average. For exact figures, see cloud-provider carbon dashboards (<a href="https://aws.amazon.com/aws-cost-management/aws-customer-carbon-footprint-tool/" target="_blank" rel="noopener">AWS</a>, <a href="https://cloud.google.com/carbon-footprint" target="_blank" rel="noopener">GCP</a>, <a href="https://learn.microsoft.com/en-us/industry/sustainability/emissions-impact-dashboard" target="_blank" rel="noopener">Azure</a>) — accessible only to the account holder.<br>
+      <strong>Scale context.</strong> Per-query figures are small; aggregate demand is not. The IEA's <a href="https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary" target="_blank" rel="noopener">Key Questions on Energy and AI</a> (2026) reports global data-centre electricity demand grew 17% in 2025 (AI-focused data centres +50%) and projects ~945 TWh by 2030. LBNL's <a href="https://datacenters.lbl.gov/publications/united-states-data-center-energy-2025" target="_blank" rel="noopener">US Data Center Energy Usage Report: 2025 Update</a> (June 2026) projects US data centres at 11.8% of national electricity in 2030 (range 9.5–15.3%; 649 TWh reference case). These do not enter the per-query math.<br>
       <strong>Equivalencies.</strong> <a href="https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator" target="_blank" rel="noopener">EPA Greenhouse Gas Equivalencies Calculator</a> (gas passenger vehicle ≈ 400 g CO₂/mi; EV ≈ 85 g CO₂/mi on US grid; mature tree ≈ 21 kg CO₂/yr; average US home ≈ 10,800 kWh/yr); 9 W LED bulb; 5 Wh per smartphone charge; 77 Wh per hour of Netflix streaming (Carbon Trust 2021); Bitcoin transaction ≈ 830 kWh (Cambridge CBECI).
     </span>
   </div>
@@ -693,9 +694,9 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
     <p style="margin: 0 0 6px;"><strong>Included in the estimates:</strong></p>
     <ul>
       <li>Operational energy for the AI compute itself (CPU/GPU/TPU)</li>
-      <li>Datacenter cooling and overhead (typical hyperscale PUE ≈ 1.12<i class="tip" tabindex="0" data-tip="PUE (Power Usage Effectiveness) = total datacenter energy divided by computing energy. ~1.12 is the hyperscale average; older or smaller datacenters run 1.4–2.0. Sources: Uptime Institute 2024 Global Data Center Survey; Google and Microsoft PUE disclosures.">?</i>)</li>
+      <li>Datacenter cooling and overhead (typical hyperscale PUE ≈ 1.12<i class="tip" tabindex="0" data-tip="PUE (Power Usage Effectiveness) = total datacenter energy divided by computing energy. ~1.12 is the hyperscale average; older or smaller datacenters run 1.4–2.0. Google reported a 2025 fleet-wide PUE of 1.09 (2026 Environmental Report). Sources: Uptime Institute 2024 Global Data Center Survey; Google and Microsoft PUE disclosures.">?</i>)</li>
       <li>Carbon based on your selected grid mix (country, sub-region, or specific cloud region)</li>
-      <li>Cooling water at the datacenter, plus scope-2 water used to generate the electricity<i class="tip" tabindex="0" data-tip="Water = energy × (on-site WUE + region EWIF). On-site WUE is climate-banded — 0.2 cold / 0.55 cool / 0.85 warm / 1.4 hot-humid / 1.75 hot-arid L/kWh — anchored to Ren et al.'s 1–9 L/kWh range, Microsoft FY24's reported 0.30 L/kWh global, and Google's 1.0 global average. EWIF uses Ren et al. Table 1 directly for 8 U.S. states and 9 countries; rest derives from grid mix × NREL factors. Sources: Ren et al. (2025); Macknick et al. (NREL); LBNL 2024 DC Energy Report.">?</i></li>
+      <li>Cooling water at the datacenter, plus scope-2 water used to generate the electricity<i class="tip" tabindex="0" data-tip="Water = energy × (on-site WUE + region EWIF). On-site WUE is climate-banded — 0.2 cold / 0.55 cool / 0.85 warm / 1.4 hot-humid / 1.75 hot-arid L/kWh — anchored to Ren et al.'s 1–9 L/kWh range, Microsoft's reported 0.27 L/kWh global (FY25), and Google's 1.0 global average. EWIF uses Ren et al. Table 1 directly for 8 U.S. states and 9 countries; rest derives from grid mix × NREL factors. Sources: Ren et al. (2025); Macknick et al. (NREL); LBNL 2024 DC Energy Report; Microsoft 2026 Environmental Sustainability Report.">?</i></li>
       <li class="embodied-mode" style="display:none"><strong>Embodied energy, carbon, and water</strong> — manufacturing GPUs and servers, building the datacenter, end-of-line semiconductor fab water. Added as mid-range multipliers on top of operational: +12% energy, +15% carbon, +25% water.</li>
     </ul>
     <p style="margin: 8px 0 6px;"><strong>Not included (would change the picture in ways this tool doesn't model):</strong></p>
@@ -715,9 +716,9 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
       Energy figures come from peer-reviewed research (Luccioni et al., Patterson et al., de Vries), Google's 2025 Gemini disclosure, and Hugging Face's <a href="https://huggingface.github.io/AIEnergyScore/" target="_blank" rel="noopener">AI Energy Score</a><i class="tip" tabindex="0" data-tip="AI Energy Score measures GPU energy only, on a standardized 1,000-query dataset, on an NVIDIA H100. Open-model figures here are converted to a full-datacenter estimate — about ×1.5 to add CPU/RAM, networking, storage, and PUE. Source: huggingface.github.io/AIEnergyScore.">?</i> measured benchmarks. The model picker on chat and image rows lets you swap in a specific model: rows marked <strong>(measured)</strong> use AI Energy Score values for open models; rows marked <strong>(estimate)</strong> are mid-range estimates for proprietary models, which are not publicly benchmarked.
       <br><br>
       Carbon = energy × <em>average</em> grid carbon intensity (gCO₂/kWh)<i class="tip" tabindex="0" data-tip="This tool uses average grid emissions, not marginal. Average factors reflect a region's actual generation mix and are the consensus basis for carbon accounting; marginal factors (the next plant to ramp up) are unsuitable for footprint reporting and are excluded by major standards. Sources: Electricity Maps; GHG Protocol Scope 2 Guidance.">?</i>.
-      Grid intensities are 2022–2023 generation averages: countries from Ember Yearly Electricity Data 2024 and IEA Electricity 2024; US states from <a href="https://cornerstonedata.org/blog/egrid2024" target="_blank" rel="noopener">Cornerstone eGRID2024 community release</a> (March 2026); Canadian provinces from Canada Energy Regulator + National Inventory Report 2023; Australian states from DCCEEW; China regional grids from MEE baseline factors. The "Compute location" presets approximate where major US providers run inference based on public statements about their infrastructure.
+      Grid intensities: countries are 2025 lifecycle averages from Ember Yearly Electricity Data (Sep 2026 release; US and Canada pinned to their combustion-basis sub-national averages); US states from <a href="https://cornerstonedata.org/blog/egrid2024" target="_blank" rel="noopener">Cornerstone eGRID2024 community release</a> (March 2026); Canadian provinces from Canada Energy Regulator + National Inventory Report 2023; Australian states from DCCEEW; China regional grids from MEE baseline factors. The "Compute location" presets approximate where major US providers run inference based on public statements about their infrastructure.
       <br><br>
-      Water = energy × (on-site WUE + region EWIF). On-site WUE is climate-banded: ~0.2 L/kWh in cold free-air-cooling regions (Nordics, north US/Canada), ~0.55 in cool temperate (UK, Ireland, northern US), ~0.85 in warm continental (central US, southern Europe, China), ~1.4 in hot-humid (SE US, SE Asia), and ~1.75 in hot-arid (SW US, Middle East, Australian interior). These bands sit inside Ren et al.'s reported 1–9 L/kWh weather-dependent range and are anchored to Microsoft's FY24 reported global 0.30 L/kWh (May 2025 sustainability report) and Google's published 1.0 L/kWh global annualized average. The off-site Electricity Water Intensity Factor uses Ren et al. Table 1 values directly where published (eight U.S. states and nine countries plus the U.S. average — e.g., Texas 1.29, Washington 9.50, Sweden 6.02); other regions derive from grid mix × NREL technology water-consumption factors. Hour-of-day and seasonal swings in WUE are not modeled.
+      Water = energy × (on-site WUE + region EWIF). On-site WUE is climate-banded: ~0.2 L/kWh in cold free-air-cooling regions (Nordics, north US/Canada), ~0.55 in cool temperate (UK, Ireland, northern US), ~0.85 in warm continental (central US, southern Europe, China), ~1.4 in hot-humid (SE US, SE Asia), and ~1.75 in hot-arid (SW US, Middle East, Australian interior). These bands sit inside Ren et al.'s reported 1–9 L/kWh weather-dependent range and are anchored to Microsoft's reported global WUE (0.30 L/kWh FY24; 0.27 L/kWh FY25, 2026 sustainability report) and Google's published 1.0 L/kWh global annualized average. The off-site Electricity Water Intensity Factor uses Ren et al. Table 1 values directly where published (eight U.S. states and nine countries plus the U.S. average — e.g., Texas 1.29, Washington 9.50, Sweden 6.02); other regions derive from grid mix × NREL technology water-consumption factors. Hour-of-day and seasonal swings in WUE are not modeled.
       <br><br>
       <span class="embodied-mode" style="display:none">
         <strong>Embodied (when scope = "+ Embodied"):</strong> applied as flat percentage multipliers on top of operational figures —
@@ -732,7 +733,7 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
   </div>
 
   <div class="footer-meta">
-    <strong>Data current as of June 2026.</strong> US state grid intensities use the Cornerstone eGRID2024 community release (March 2026, pending official EPA eGRID2024); on-site WUE bands lowered ~30% to reflect Microsoft's FY24 reported 0.30 L/kWh global; model energy values reflect the Hugging Face AI Energy Score leaderboard (v2, June 2026 refresh — now includes a reasoning-mode multiplier).
+    <strong>Data current as of September 2026.</strong> Country grid intensities updated to Ember 2025 averages (Sep 2026 release; US/Canada pinned to sub-national combustion averages); US state grid intensities use the Cornerstone eGRID2024 community release (March 2026, pending official EPA eGRID2024); on-site WUE bands anchored to Microsoft's reported 0.30 (FY24) / 0.27 (FY25) L/kWh global; model energy values reflect the Hugging Face AI Energy Score leaderboard (v2, Dec 2025); reasoning multiplier ×13 per Oviedo et al. (Joule 2026).
     <br>
     Built as an estimation tool — not for compliance reporting or contractual carbon accounting.
   </div>
@@ -834,65 +835,72 @@ const MODELS = {
 };
 const CAT_COLOR = { inference: "#6aa84f", generation: "#e69138", agent: "#1f78b4", finetune: "#674ea7", pretrain: "#cc4125" };
 
-// Grid carbon intensity (gCO2/kWh), 2023 generation averages.
-// Sources: Ember Yearly Electricity Data 2024, IEA Electricity 2024.
+// Grid carbon intensity (gCO2e/kWh), 2025 generation averages.
+// Source: Ember Yearly Electricity Data (release of 15 Sep 2026), "Total generation"
+// emissions intensity. NOTE: Ember uses LIFECYCLE factors (includes upstream fuel
+// supply, plant construction), so values run higher than combustion-only factors.
+// Exceptions (Sep 2026 integration):
+//   US = 340 and CA = 130 are PINNED to the combustion-basis national averages of the
+//        sub-national tables below (eGRID / CER-NIR) so the country figure matches the
+//        "All states/provinces" default. Ember lifecycle values would be US 384, CA 191.
+//   SA, AE = Ember 2024 (no 2025 data yet).  UA = Ember 2022 (latest available).
 const GRID = [
-  ["AR", "Argentina",  367],
-  ["AU", "Australia",  549],
-  ["AT", "Austria",  113],
-  ["BD", "Bangladesh",  644],
-  ["BE", "Belgium",  167],
-  ["BR", "Brazil",   95],
+  ["AR", "Argentina",  342],
+  ["AU", "Australia",  525],
+  ["AT", "Austria",  117],
+  ["BD", "Bangladesh",  696],
+  ["BE", "Belgium",  126],
+  ["BR", "Brazil",  110],
   ["CA", "Canada",  130],
-  ["CL", "Chile",  369],
-  ["CN", "China",  583],
-  ["CO", "Colombia",  160],
-  ["CZ", "Czech Republic",  410],
-  ["DK", "Denmark",  151],
-  ["EG", "Egypt",  477],
-  ["FI", "Finland",  110],
-  ["FR", "France",   56],
-  ["DE", "Germany",  380],
-  ["GR", "Greece",  410],
-  ["HU", "Hungary",  265],
-  ["IS", "Iceland",   28],
-  ["IN", "India",  713],
-  ["ID", "Indonesia",  695],
-  ["IE", "Ireland",  295],
-  ["IL", "Israel",  595],
-  ["IT", "Italy",  280],
-  ["JP", "Japan",  462],
-  ["KE", "Kenya",  118],
-  ["MY", "Malaysia",  642],
-  ["MX", "Mexico",  420],
-  ["MA", "Morocco",  610],
-  ["NL", "Netherlands",  355],
-  ["NZ", "New Zealand",  120],
-  ["NG", "Nigeria",  367],
-  ["NO", "Norway",   30],
-  ["PK", "Pakistan",  425],
-  ["PE", "Peru",  213],
-  ["PH", "Philippines",  626],
-  ["PL", "Poland",  662],
-  ["PT", "Portugal",  185],
-  ["RO", "Romania",  282],
-  ["RU", "Russia",  411],
-  ["SA", "Saudi Arabia",  540],
-  ["SG", "Singapore",  408],
-  ["ZA", "South Africa",  708],
-  ["KR", "South Korea",  435],
-  ["ES", "Spain",  215],
-  ["SE", "Sweden",   41],
-  ["CH", "Switzerland",   47],
-  ["TW", "Taiwan",  575],
-  ["TH", "Thailand",  489],
-  ["TR", "Turkey",  468],
-  ["AE", "UAE",  498],
-  ["UA", "Ukraine",  250],
-  ["GB", "United Kingdom",  207],
+  ["CL", "Chile",  291],
+  ["CN", "China",  528],
+  ["CO", "Colombia",  190],
+  ["CZ", "Czech Republic",  401],
+  ["DK", "Denmark",  100],
+  ["EG", "Egypt",  563],
+  ["FI", "Finland",  57],
+  ["FR", "France",  41],
+  ["DE", "Germany",  334],
+  ["GR", "Greece",  325],
+  ["HU", "Hungary",  163],
+  ["IS", "Iceland",  28],
+  ["IN", "India",  671],
+  ["ID", "Indonesia",  705],
+  ["IE", "Ireland",  263],
+  ["IL", "Israel",  493],
+  ["IT", "Italy",  284],
+  ["JP", "Japan",  477],
+  ["KE", "Kenya",  96],
+  ["MY", "Malaysia",  606],
+  ["MX", "Mexico",  474],
+  ["MA", "Morocco",  603],
+  ["NL", "Netherlands",  254],
+  ["NZ", "New Zealand",  93],
+  ["NG", "Nigeria",  452],
+  ["NO", "Norway",  28],
+  ["PK", "Pakistan",  308],
+  ["PE", "Peru",  238],
+  ["PH", "Philippines",  595],
+  ["PL", "Poland",  591],
+  ["PT", "Portugal",  128],
+  ["RO", "Romania",  259],
+  ["RU", "Russia",  450],
+  ["SA", "Saudi Arabia",  692],
+  ["SG", "Singapore",  497],
+  ["ZA", "South Africa",  699],
+  ["KR", "South Korea",  417],
+  ["ES", "Spain",  153],
+  ["SE", "Sweden",  35],
+  ["CH", "Switzerland",  39],
+  ["TW", "Taiwan",  634],
+  ["TH", "Thailand",  546],
+  ["TR", "Turkey",  476],
+  ["AE", "UAE",  468],
+  ["UA", "Ukraine",  251],
+  ["GB", "United Kingdom",  218],
   ["US", "United States",  340],
-  ["VN", "Vietnam",  525],
-  ["WORLD", "World average",  480],
+  ["VN", "Vietnam",  464],
+  ["WORLD", "World average",  461],
 ];
 
 // Sub-national CO2 intensity (gCO2/kWh) by country.
@@ -940,7 +948,7 @@ const SUBREGIONS = {
   AU: {
     label: "State/Territory",
     items: [
-      ["",   "All states (Australia avg)", 549],
+      ["",   "All states (Australia avg)", 525],
       ["ACT", "Australian Capital Territory", 730],
       ["NSW", "New South Wales", 730],
       ["NT",  "Northern Territory", 540],
@@ -954,7 +962,7 @@ const SUBREGIONS = {
   CN: {
     label: "Regional grid",
     items: [
-      ["",    "All regions (China avg)", 583],
+      ["",    "All regions (China avg)", 528],
       ["NCG", "North China Grid (Beijing, Hebei, Shandong)", 890],
       ["NEG", "Northeast Grid (Liaoning, Jilin, Heilongjiang)", 770],
       ["ECG", "East China Grid (Shanghai, Jiangsu, Zhejiang)", 700],
@@ -980,8 +988,8 @@ const DC_PRESETS = [
   ["gcp-uc1",    "GCP us-central1 — Iowa",                       345,  "Primary Google Gemini / Vertex AI region (lots of wind)."],
   ["gcp-ue4",    "GCP us-east4 — N. Virginia",                   310,  ""],
   ["gcp-uw4",    "GCP us-west4 — Las Vegas, Nevada",             313,  ""],
-  ["gcp-ew4",    "GCP europe-west4 — Netherlands",               355,  ""],
-  ["gcp-an1",    "GCP asia-northeast1 — Tokyo",                  462,  ""],
+  ["gcp-ew4",    "GCP europe-west4 — Netherlands",               254,  ""],
+  ["gcp-an1",    "GCP asia-northeast1 — Tokyo",                  477,  ""],
   ["anthropic",  "Anthropic Claude — estimated US blend",        225,  "Mostly AWS US-East-1 (Virginia) and US-West-2 (Oregon)."],
   ["openai",     "OpenAI / ChatGPT — estimated US blend",        330,  "Azure East US (Virginia) + South Central US (Texas)."],
   ["gemini",     "Google Gemini — estimated US blend",           300,  "GCP us-central1 (Iowa) + us-east4 (Virginia) + us-west4 (Nevada)."],
@@ -990,7 +998,8 @@ const DC_PRESETS = [
 // ----- Water modeling -----
 // On-site (scope-1) WUE applied to the AI compute (L water per kWh of total DC
 // energy). Climate-banded — anchored to Ren et al.'s 1–9 L/kWh weather-dependent
-// range AND to Microsoft's reported FY24 global average of 0.30 L/kWh (May 2025
+// range AND to Microsoft's reported global average of 0.30 L/kWh FY24 / 0.27 L/kWh FY25
+// (2026 report; bands NOT re-lowered for FY25 — change is within band uncertainty) (May 2025
 // sustainability report, dropping from FY21's 0.49). Bands here lowered ~30%
 // from prior anchoring to reflect modern hyperscale cooling efficiency:
 //   cold     ≈ 0.2   (free-air cooling viable year-round — Nordics, north US/Canada)
@@ -1165,7 +1174,11 @@ let modelChoices = {};     // op key -> selected model id; "" or missing = use O
 let includeEmbodied = false; // false = operational only; true = operational + embodied
 let compareA = null;       // when non-null, holds the frozen A scenario for compare mode
 let chartType = "bar";     // "bar" (horizontal log-scale) | "doughnut" (proportional shares)
-let reasoningMode = false; // when true, chatLarge energy ×30 to reflect reasoning-mode token blowup
+let reasoningMode = false; // when true, chatLarge energy ×REASONING_MULT to reflect reasoning-mode token blowup
+// Oviedo et al. (Joule 2026): 15× longer test-time-scaling queries → 13× median energy
+// (0.31 → 3.91 Wh, IQR 2.15–7.05) under production batching. Was ×30 (HF AI Energy Score v2
+// cross-model average) until Sep 2026.
+const REASONING_MULT = 13;
 
 // Mid-range multipliers applied on top of operational figures when scope = "+ Embodied".
 // Energy: hardware + datacenter construction embodied energy ≈ 12% of operational lifetime energy
@@ -1179,9 +1192,10 @@ function scopeMult(resource) {
 }
 
 // Resolve effective per-instance energy/water — model override if chosen, else OPS default.
-// Applies the reasoning multiplier (×30) to chatLarge when reasoningMode is on —
-// reasoning models use ~30× the energy on average per HF AI Energy Score v2
-// (huggingface.co/blog/sasha/ai-energy-score-v2, June 2026 leaderboard refresh).
+// Applies the reasoning multiplier (REASONING_MULT = ×13) to chatLarge when reasoningMode
+// is on — Oviedo et al., "Energy use of AI inference, efficiency pathways, and test-time
+// scaling," Joule (2026), PII S2542-4351(26)00114-5; arXiv:2509.20241.
+// For comparison, HF AI Energy Score v2 (Dec 2025) reports ~30× across models (unbatched).
 function opKwh(op) {
   let base;
   const choice = modelChoices[op];
@@ -1190,7 +1204,7 @@ function opKwh(op) {
     if (m) base = m.kWh;
   }
   if (base === undefined) base = OPS[op].kWh;
-  if (op === "chatLarge" && reasoningMode) return base * 30;
+  if (op === "chatLarge" && reasoningMode) return base * REASONING_MULT;
   return base;
 }
 // Water for one instance of `op` = energy × (on-site WUE + region EWIF).

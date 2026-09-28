@@ -17,7 +17,7 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
 - **17 everyday AI operations**: from AI web search to code completion to voice synthesis
 - **Custom AI workflows**: fine-tuning and training from scratch (LoRA, full fine-tune, GPT-3-class, frontier models)
 - **Region-aware carbon intensity**: 
-  - 60+ countries with 2023 generation averages
+  - 55 countries + world average with 2025 generation averages (Ember, Sep 2026 release)
   - Sub-national precision: US states (eGRID 2024), Canadian provinces, Australian states, Chinese regional grids
 - **Compute location presets**: 
   - Major cloud providers (AWS, Azure, GCP with specific regions)
@@ -29,7 +29,7 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
   - Covers Claude, GPT-4o, Gemini, Llama, Mistral, Gemma, Stable Diffusion, and others
 - **Multiple time scales**: per-day, per-week, per-month, per-year, or one-time calculations
 - **Operational + Embodied toggle**: See operational-only or add manufacturing/datacenter-building impact
-- **Extended thinking & reasoning modes**: Multiplier for advanced reasoning models (×30 energy multiplier)
+- **Extended thinking & reasoning modes**: Multiplier for advanced reasoning models (×13 energy multiplier, Oviedo et al., Joule 2026)
 - **Two view modes**: 
   - Simple: clean layout with everyday equivalencies
   - Detailed: full per-operation breakdown table + methodology
@@ -45,7 +45,7 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
 4. **Compute location**: Select where the AI compute likely runs (major cloud regions, AI-lab blends, or your local grid)
 5. **Frequency**: Choose annualization (per-day ×365, per-week ×52, per-month ×12, per-year, or one-time)
 6. **Model picker**: For inference operations, select a specific model for precise energy figures
-7. **Reasoning mode**: For advanced reasoning models, toggle reasoning mode to apply ×30 energy multiplier
+7. **Reasoning mode**: For advanced reasoning models, toggle reasoning mode to apply ×13 energy multiplier
 8. **Sliders**: Adjust quantities for each AI operation
 9. **Results**: View annual (or one-time) energy, CO₂, and water; toggle between simple and detailed views
 10. **Compare**: Click "📊 Compare" to freeze your current scenario and edit to see deltas
@@ -90,10 +90,11 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
 
 - **Inference energy (kWh/query)**: 
   - Open models: Hugging Face AI Energy Score (Dec 2025 leaderboard), measured on NVIDIA H100
-  - Proprietary models: Anchored to public benchmarks and Google's 2025 Gemini disclosure (~0.24 Wh / median text prompt)
+  - Proprietary models: Anchored to public benchmarks and Google's 2025 Gemini disclosure (~0.24 Wh / median text prompt; unchanged in Google's 2026 Environmental Report)
+  - Cross-check: Oviedo et al. (Joule, 2026) — frontier models median 0.31 Wh/query (IQR 0.16–0.60) under production batching; long reasoning queries 3.91 Wh (×13). The "Detailed AI answer" default (3 Wh) is conservative relative to this.
 - **Training energy**: Patterson et al. (2021), Strubell et al., de Vries & Khanna, Microsoft sustainability reports
 - **Grid carbon intensity (gCO₂/kWh)**: 
-  - Countries: Ember Yearly Electricity Data 2024, IEA Electricity 2024
+  - Countries: Ember Yearly Electricity Data (Sep 2026 release), 2025 lifecycle intensity; SA/AE 2024, UA 2022. US and Canada pinned to their combustion-basis sub-national averages (Ember lifecycle would be US 384, CA 191)
   - US states: Cornerstone eGRID 2024 community release (March 2026, pending official EPA eGRID2024)
   - Canadian provinces: Canada Energy Regulator / NIR 2023
   - Australian states: DCCEEW National Greenhouse Accounts 2023
@@ -101,7 +102,8 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
 - **Water usage**: 
   - On-site WUE (L/kWh): Ren et al. "Making AI Less Thirsty" (CACM 2025), climate-banded model (cold 0.2, cool 0.55, warm 0.85, hot-humid 1.4, hot-arid 1.75 L/kWh)
   - Off-site (electricity-generation) EWIF: Macknick et al. (NREL) technology factors + regional grid mix
-  - Microsoft global average reference: 0.30 L/kWh (FY24, down from FY21's 0.49)
+  - Microsoft global average reference: 0.27 L/kWh (FY25, 2026 report; FY24 0.30, FY21 0.49). Bands not re-lowered for FY25
+- **Scale context (not in per-query math)**: IEA *Key Questions on Energy and AI* (2026); LBNL *US Data Center Energy Usage Report: 2025 Update* (June 2026)
 - **Equivalencies**: EPA Greenhouse Gas Equivalencies Calculator
 
 ### What's Included ✅
@@ -114,7 +116,7 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
   - Manufacturing GPUs, servers, and datacenter buildings
   - End-of-line semiconductor fab water
   - Applied as: +12% energy, +15% carbon, +25% water (mid-range multipliers)
-- **Reasoning model multiplier**: ×30 energy for extended thinking / reasoning modes
+- **Reasoning model multiplier**: ×13 energy for extended thinking / reasoning modes (Oviedo et al. 2026; HF AI Energy Score v2 reports ~30× cross-model, unbatched)
 
 ### What's Not Included ❌
 
@@ -131,7 +133,7 @@ All numbers are **order-of-magnitude estimates** and useful for comparison, not 
 - **Aggregated data**: Sub-national grids, seasonal variation, specific datacenter PUE not fully modeled
 - **Model estimates**: Not vendor-confirmed; based on public benchmarks and AI Energy Score leaderboard
 - **Embodied percentages**: Fixed multipliers; actual embodied share grows as operational decarbonizes
-- **Reasoning multiplier**: ×30 is a rough estimate; actual overhead varies by model and implementation
+- **Reasoning multiplier**: ×13 is a production-batching median; unbatched measurements run 30–700×; actual overhead varies by model and implementation
 
 ## Models Available
 
@@ -221,8 +223,8 @@ MIT License
 
 ---
 
-**Last updated**: June 2026  
+**Last updated**: September 2026  
 **Data currency**: 
-- Electricity grid estimates: 2023 generation averages (US states updated to Cornerstone eGRID 2024 community release, March 2026)
+- Electricity grid estimates: countries 2025 generation averages (Ember, Sep 2026); US states Cornerstone eGRID 2024 community release (March 2026)
 - Model energy benchmarks: December 2025 (Hugging Face AI Energy Score)
-- Water modeling: June 2026 (climate-banded on-site WUE refinement)
+- Water modeling: September 2026 (Microsoft FY25 WUE anchor)
