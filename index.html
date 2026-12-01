@@ -234,6 +234,12 @@ select, input[type="number"] {
 .metric {
   background: #f7f5ee; border-radius: 8px; padding: 10px 12px;
 }
+.metric { cursor: pointer; transition: box-shadow .15s; }
+.metric.sel { box-shadow: inset 0 0 0 2px #1f1f1f; }
+.compare-banner .a-diff { font-size: 11.5px; color: #1f1f1f; }
+.compare-banner .a-diff b { font-weight: 600; }
+.chart-key { font-size: 11px; color: #6b6b6b; margin: -2px 0 4px; }
+body:not(.compare) .chart-key { display: none; }
 .metric .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #6b6b6b; }
 .metric .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .metric .unit { font-size: 12px; color: #6b6b6b; margin-left: 3px; }
@@ -262,8 +268,8 @@ select, input[type="number"] {
 .metric .vs .delta { font-weight: 600; margin-left: 4px; }
 .metric .vs .delta.up   { color: #b35a3c; }
 .metric .vs .delta.down { color: #5a8a3c; }
+.metric .vs .delta.unc  { color: #8a8a8a; font-weight: 500; }
 body:not(.compare) .metric .vs { display: none; }
-body.compare   .metric .range { display: none; }
 
 .compare-banner {
   display: none;
@@ -349,6 +355,25 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .legend-icons { display: flex; gap: 14px; font-size: 12px; color: #6b6b6b; margin-top: 8px; flex-wrap: wrap; }
 .legend-icons span { display: inline-flex; align-items: center; gap: 4px; }
 .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+/* Late mobile overrides. The original mobile @media block sits ABOVE the base .op /
+   .op-controls rules, so on phones the desktop rules won and the left card was ~27px
+   wider than the screen (sideways scroll). Repeating them here, after the base rules,
+   makes them take effect. */
+@media (max-width: 760px) {
+  .grid > * { min-width: 0; }
+  .op { grid-template-columns: 1fr; }
+  .op-controls { width: 100%; gap: 10px; }
+  .op-controls input[type="range"] { width: auto; flex: 1; min-width: 0; height: 28px; }
+  .op-controls .qty { min-width: 78px; }
+}
+/* Compare deltas in the phone sticky bar */
+.mobile-result-bar .mr-delta { font-size: 10.5px; font-weight: 600; margin-top: 1px; color: #8a8a8a; }
+.mobile-result-bar .mr-delta.up   { color: #b35a3c; }
+.mobile-result-bar .mr-delta.down { color: #5a8a3c; }
+body:not(.compare) .mobile-result-bar .mr-delta { display: none; }
+/* Clear-to-zero button: an icon, so it no longer reads as a number box showing "0" */
+.quickset.clear { color: #8a8a8a; border-color: transparent; background: transparent; font-size: 13px; line-height: 1; }
+.quickset.clear:hover { color: #1f1f1f; background: #f1efe7; }
 </style>
 </head>
 <body class="simple">
@@ -398,9 +423,9 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
   </div>
 
   <div class="mobile-result-bar" id="mobileResultBar" aria-label="Estimated footprint (sticky)">
-    <span class="mr-chip"><span class="mr-label">Energy</span><span class="mr-value"><span id="mvE">0</span><span class="mr-unit" id="muE"> kWh</span></span></span>
-    <span class="mr-chip"><span class="mr-label">CO₂e</span><span class="mr-value"><span id="mvC">0</span><span class="mr-unit" id="muC"> kg</span></span></span>
-    <span class="mr-chip"><span class="mr-label">Water</span><span class="mr-value"><span id="mvW">0</span><span class="mr-unit" id="muW"> L</span></span></span>
+    <span class="mr-chip"><span class="mr-label">Energy</span><span class="mr-value"><span id="mvE">0</span><span class="mr-unit" id="muE"> kWh</span></span><span class="mr-delta" id="mdE"></span></span>
+    <span class="mr-chip"><span class="mr-label">CO₂e</span><span class="mr-value"><span id="mvC">0</span><span class="mr-unit" id="muC"> kg</span></span><span class="mr-delta" id="mdC"></span></span>
+    <span class="mr-chip"><span class="mr-label">Water</span><span class="mr-value"><span id="mvW">0</span><span class="mr-unit" id="muW"> L</span></span><span class="mr-delta" id="mdW"></span></span>
   </div>
 
   <div class="grid">
@@ -602,6 +627,7 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
           <span class="cb-header"><strong>Comparing</strong> · A frozen, B is your live edits</span>
           <span class="a-summary-line1" id="compareALine1">—</span>
           <span class="a-summary-line2" id="compareALine2"></span>
+          <span class="a-diff" id="compareDiff"></span>
         </div>
         <button id="compareExit" type="button" title="Exit compare mode">✕ Exit</button>
       </div>
@@ -640,13 +666,14 @@ table.bd td.num { text-align: right; font-variant-numeric: tabular-nums; }
       </div>
 
       <div class="chart-head">
-        <h2 id="chartHeading">Comparison (annualized energy)</h2>
+        <h2 id="chartHeading">Breakdown (annualized energy)</h2>
         <div class="modes chart-toggle" role="tablist" aria-label="Chart type">
           <button class="active" data-chart="bar" type="button">Bar</button>
           <button data-chart="doughnut" type="button">Doughnut</button>
         </div>
       </div>
-      <div class="chart-wrap"><canvas id="chart" aria-label="Energy comparison chart"></canvas></div>
+      <div class="chart-key" id="chartKey">Bars = B (your live edits) · <b style="color:#1f1f1f">│</b> = A (frozen) · % = change from A</div>
+      <div class="chart-wrap"><canvas id="chart" aria-label="Footprint breakdown chart"></canvas></div>
       <div class="legend-icons">
         <span><span class="swatch" style="background:#6aa84f"></span> Chat / search</span>
         <span><span class="swatch" style="background:#e69138"></span> Image / video</span>
@@ -1173,6 +1200,7 @@ let freq = "day"; // day | week | month | year | once
 let modelChoices = {};     // op key -> selected model id; "" or missing = use OPS default
 let includeEmbodied = false; // false = operational only; true = operational + embodied
 let compareA = null;       // when non-null, holds the frozen A scenario for compare mode
+let chartMetric = "kwh";   // which metric the chart plots: kwh | co2 | water
 let chartType = "bar";     // "bar" (horizontal log-scale) | "doughnut" (proportional shares)
 let reasoningMode = false; // when true, chatLarge energy ×REASONING_MULT to reflect reasoning-mode token blowup
 // Oviedo et al. (Joule 2026): 15× longer test-time-scaling queries → 13× median energy
@@ -1232,11 +1260,11 @@ function currentEwif() {
 // Frequency configuration. `unit` is the time suffix for per-query items;
 // `runUnit` is the time suffix for training items (always /yr unless one-time).
 const FREQ = {
-  day:   { mult: 365, unit: "/ day",      runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Comparison (annualized energy)", note: "Per-query sliders are entered <strong>per day</strong> and annualized (×365). Training items are counted as runs per year." },
-  week:  { mult: 52,  unit: "/ week",     runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Comparison (annualized energy)", note: "Per-query sliders are entered <strong>per week</strong> and annualized (×52). Training items are counted as runs per year." },
-  month: { mult: 12,  unit: "/ month",    runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Comparison (annualized energy)", note: "Per-query sliders are entered <strong>per month</strong> and annualized (×12). Training items are counted as runs per year." },
-  year:  { mult: 1,   unit: "/ yr",       runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Comparison (annual energy)",     note: "Per-query sliders are entered <strong>per year</strong>. Training items are counted as runs per year." },
-  once:  { mult: 1,   unit: "(one-time)", runUnit: "(one-time)",  heading: "Estimated footprint (one-time event)", chartTitle: "Comparison (energy)",            note: "All sliders are counted as a single <strong>one-time event</strong> — no annualization." },
+  day:   { mult: 365, unit: "/ day",      runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Breakdown (annualized energy)", note: "Per-query sliders are entered <strong>per day</strong> and annualized (×365). Training items are counted as runs per year." },
+  week:  { mult: 52,  unit: "/ week",     runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Breakdown (annualized energy)", note: "Per-query sliders are entered <strong>per week</strong> and annualized (×52). Training items are counted as runs per year." },
+  month: { mult: 12,  unit: "/ month",    runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Breakdown (annualized energy)", note: "Per-query sliders are entered <strong>per month</strong> and annualized (×12). Training items are counted as runs per year." },
+  year:  { mult: 1,   unit: "/ yr",       runUnit: "/ yr",        heading: "Estimated annual footprint",        chartTitle: "Breakdown (annual energy)",     note: "Per-query sliders are entered <strong>per year</strong>. Training items are counted as runs per year." },
+  once:  { mult: 1,   unit: "(one-time)", runUnit: "(one-time)",  heading: "Estimated footprint (one-time event)", chartTitle: "Breakdown (energy)",            note: "All sliders are counted as a single <strong>one-time event</strong> — no annualization." },
 };
 
 // ---------- Init UI ----------
@@ -1364,9 +1392,10 @@ function decorateOps() {
     // "0" quick-clear button
     const btnZero = document.createElement("button");
     btnZero.type = "button";
-    btnZero.className = "quickset";
-    btnZero.textContent = "0";
-    btnZero.title = "Clear";
+    btnZero.className = "quickset clear";
+    btnZero.textContent = "✕";
+    btnZero.title = "Set to 0";
+    btnZero.setAttribute("aria-label", "Set to 0");
     btnZero.addEventListener("click", () => {
       slider.value = "0";
       slider.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1544,7 +1573,7 @@ function buildWhyWater(totalKwh, totalWater) {
   const ewif = currentEwif();
   const climate = whyClimateBand().replace("_", "-");
   const scope = includeEmbodied ? whyRow("Scope multiplier (+ embodied)", "× " + (1 + EMBODIED_PCT.water).toFixed(2)) : "";
-  return `<div class="why-formula">Energy × (on-site WUE + EWIF) × scope</div>${whyRow("Energy", `${ev} ${eu}`)}${whyRow(`On-site WUE (${climate} climate)`, `${wue.toFixed(2)} L/kWh`)}${whyRow(`EWIF (${whyRegionLabel()})`, `${ewif.toFixed(2)} L/kWh`)}${whyRow("Combined L/kWh", (wue + ewif).toFixed(2))}${scope}<div class="why-sep"></div><div class="why-row"><span class="name why-total">Total water</span><span class="val why-total">${tv} ${tu}</span></div>`;
+  return `<div class="why-formula">Energy × (on-site WUE + EWIF) × scope</div>${whyRow("Energy", `${ev} ${eu}`)}${whyRow(`On-site WUE (${climate} climate)`, `${wue.toFixed(2)} L/kWh`)}${whyRow(`EWIF (${whyRegionLabel()})`, `${ewif.toFixed(2)} L/kWh`)}${whyRow("Combined L/kWh", (wue + ewif).toFixed(2))}${ewif >= 5 ? `<div class="why-formula" style="margin-top:6px">This grid's EWIF is high because it relies heavily on hydropower, which loses water to reservoir evaporation. Low-carbon grids can still be water-intensive.</div>` : ""}${scope}<div class="why-sep"></div><div class="why-row"><span class="name why-total">Total water</span><span class="val why-total">${tv} ${tu}</span></div>`;
 }
 
 function chartHeadingText() {
@@ -1553,7 +1582,8 @@ function chartHeadingText() {
     if (freq === "once") return "Share of total energy";
     return "Share of total energy (annualized)";
   }
-  return FREQ[freq].chartTitle;
+  const m = { kwh: "energy", co2: "CO₂e", water: "water" }[chartMetric];
+  return FREQ[freq].chartTitle.replace("energy", m);
 }
 function applyFreqCopy() {
   document.getElementById("footprintHeading").textContent = FREQ[freq].heading;
@@ -1649,18 +1679,40 @@ function captureScenario() {
 }
 
 // Render the "vs A: X · Δ%" line beneath each metric when compare mode is on.
-function renderDeltaLines(A, B) {
-  const cell = (Avalue, Bvalue, unit) => {
+// True when A and B use the same per-operation estimates (same active operations,
+// same model picks, same reasoning setting). Then the % change is driven only by
+// counts / location / frequency / scope, and the shared estimate error largely
+// cancels. When they differ, a modest % change can sit inside the uncertainty.
+function sameEstimates(a, b) {
+  if (!!a.reasoningMode !== !!b.reasoningMode) return false;
+  for (const op in OPS) {
+    const ia = (a.counts[op] || 0) > 0, ib = (b.counts[op] || 0) > 0;
+    if (ia !== ib) return false;
+    if (ia && (a.modelChoices[op] || "") !== (b.modelChoices[op] || "")) return false;
+  }
+  return true;
+}
+function renderDeltaLines(A, B, comparable) {
+  const ufac = Math.max(A.ufac || 1, B.ufac || 1);
+  const sticky = { vsE: "mdE", vsC: "mdC", vsW: "mdW" };
+  const setSticky = (id, txt, cls) => { const el = document.getElementById(sticky[id]); if (el) { el.textContent = txt; el.className = "mr-delta " + cls; } };
+  const cell = (Avalue, Bvalue, unit, id) => {
     const [av, au] = format(Avalue, unit);
-    const delta = (Avalue > 0) ? (Bvalue - Avalue) / Avalue * 100 : 0;
-    const sign = delta > 0 ? "+" : (delta < 0 ? "−" : "±");
-    const mag = Math.abs(delta).toFixed(Math.abs(delta) < 10 ? 1 : 0);
-    const cls = delta > 0.5 ? "up" : (delta < -0.5 ? "down" : "");
-    return `vs A: ${av} ${au}<span class="delta ${cls}">${sign}${mag}%</span>`;
+    if (!(Avalue > 0)) {
+      setSticky(id, Bvalue > 0 ? "new" : "", "up");
+      return Bvalue > 0 ? `vs A: none<span class="delta up">new</span>` : `vs A: none`;
+    }
+    const d = (Bvalue - Avalue) / Avalue * 100;
+    const s = (d > 0 ? "+" : (d < 0 ? "−" : "±")) + Math.abs(d).toFixed(Math.abs(d) < 10 ? 1 : 0) + "%";
+    const within = !comparable && Bvalue > 0 && Bvalue >= Avalue / ufac && Bvalue <= Avalue * ufac;
+    const cls = within ? "unc" : (d > 0.5 ? "up" : (d < -0.5 ? "down" : ""));
+    setSticky(id, s, cls);
+    const tag = within ? `<span class="delta unc" title="A and B use different per-operation estimates, and this change is smaller than their uncertainty (×${ufac.toFixed(1)}).">${s} · within uncertainty</span>` : `<span class="delta ${cls}">${s}</span>`;
+    return `vs A: ${av} ${au}${tag}`;
   };
-  document.getElementById("vsE").innerHTML = cell(A.totalKwh,        B.totalKwh,        "kWh");
-  document.getElementById("vsC").innerHTML = cell(A.totalCO2g/1000,  B.totalCO2g/1000,  "kg");
-  document.getElementById("vsW").innerHTML = cell(A.totalWater,      B.totalWater,      "L");
+  document.getElementById("vsE").innerHTML = cell(A.totalKwh,       B.totalKwh,       "kWh", "vsE");
+  document.getElementById("vsC").innerHTML = cell(A.totalCO2g/1000, B.totalCO2g/1000, "kg",  "vsC");
+  document.getElementById("vsW").innerHTML = cell(A.totalWater,     B.totalWater,     "L",   "vsW");
 }
 
 // One-line plain-English description of scenario A for the compare banner.
@@ -1695,6 +1747,48 @@ function describeScenarioA(s) {
   const line1 = `A: ${loc} · ${freqLabel}${s.includeEmbodied ? " · +embodied" : ""}`;
   const line2 = opChips.length ? opChips.join(" · ") : "no operations selected";
   return { line1, line2 };
+}
+
+function locOf(s) {
+  const e = GRID.find(g => g[0] === s.region) || GRID.find(g => g[0] === "WORLD");
+  let loc = e ? e[1] : s.region;
+  if (s.subregion && SUBREGIONS[s.region]) { const sub = SUBREGIONS[s.region].items.find(x => x[0] === s.subregion); if (sub) loc = `${sub[1]}, ${loc}`; }
+  if (s.dcLocation) { const dc = DC_PRESETS.find(d => d[0] === s.dcLocation); if (dc) loc += ` → ${dc[1]}`; }
+  if (s.customCi != null) loc += ` (custom ${s.customCi} g/kWh)`;
+  return loc;
+}
+function describeDiff(a, b) {
+  const ch = [];
+  const arrow = (x, y) => `${x} → ${y}`;
+  if (locOf(a) !== locOf(b)) ch.push(`<b>Location</b> ${arrow(locOf(a), locOf(b))}`);
+  if (a.freq !== b.freq) ch.push(`<b>Frequency</b> ${arrow(a.freq, b.freq)}`);
+  if (!!a.includeEmbodied !== !!b.includeEmbodied) ch.push(`<b>Scope</b> ${arrow(a.includeEmbodied ? "+embodied" : "operational", b.includeEmbodied ? "+embodied" : "operational")}`);
+  if (!!a.reasoningMode !== !!b.reasoningMode) ch.push(`<b>Reasoning</b> ${arrow(a.reasoningMode ? "on" : "off", b.reasoningMode ? "on" : "off")}`);
+  const mName = (op, id) => { const m = id && MODELS[op] && MODELS[op].find(x => x.id === id); return m ? m.name.replace(/\s*\((measured|estimate|default)\)\s*$/, "") : "default model"; };
+  for (const op in OPS) {
+    const ca = a.counts[op] || 0, cb = b.counts[op] || 0;
+    if (ca !== cb) ch.push(`<b>${OPS[op].label}</b> ${arrow(ca, cb)}`);
+    const ma = a.modelChoices[op] || "", mb = b.modelChoices[op] || "";
+    if (ma !== mb) ch.push(`<b>${OPS[op].label} model</b> ${arrow(mName(op, ma), mName(op, mb))}`);
+  }
+  if (!ch.length) return "B is identical to A — change anything to compare.";
+  const shown = ch.slice(0, 4).join(" · ");
+  return `Changed: ${shown}${ch.length > 4 ? ` · +${ch.length - 4} more` : ""}`;
+}
+function initMetricSelect() {
+  const keys = ["kwh", "co2", "water"];
+  document.querySelectorAll(".metric").forEach((el, i) => {
+    el.dataset.metric = keys[i];
+    el.title = "Click to show this metric in the chart";
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".why-btn, .why-panel, .tip, a")) return;
+      chartMetric = keys[i];
+      document.querySelectorAll(".metric").forEach(m => m.classList.toggle("sel", m === el));
+      document.getElementById("chartHeading").textContent = chartHeadingText();
+      recompute();
+    });
+  });
+  document.querySelector(".metric").classList.add("sel");
 }
 
 function recompute() {
@@ -1748,7 +1842,7 @@ function recompute() {
   // Compare mode: also compute A and render the delta lines.
   if (compareA) {
     const A = computeTotalsForScenario(compareA);
-    renderDeltaLines(A, B);
+    renderDeltaLines(A, B, sameEstimates(compareA, captureScenario()));
     const d = describeScenarioA(compareA);
     document.getElementById("compareALine1").textContent = d.line1;
     document.getElementById("compareALine2").textContent = d.line2;
@@ -1835,13 +1929,57 @@ function recompute() {
   }
 
   // chart
-  renderChart(rows);
+  renderChart(rows, compareA ? computeTotalsForScenario(compareA).rows : null);
+  if (compareA) document.getElementById('compareDiff').innerHTML = describeDiff(compareA, captureScenario());
 }
 
-function renderChart(rows) {
-  const active = rows.filter(r => r.count > 0).sort((a,b) => b.kwh - a.kwh);
+const METRIC_UNIT = { kwh: "kWh", co2: "kg", water: "L" };
+const METRIC_AXIS = { kwh: "Energy", co2: "CO₂e", water: "Water" };
+// Draws A as a dark tick on each row plus a % change label, on top of B's bars.
+const aMarkerPlugin = {
+  id: "aMarkers",
+  afterDatasetsDraw(ch) {
+    const o = ch.options.plugins.aMarkers;
+    if (!o || !o.a) return;
+    const { ctx, scales: { x, y } } = ch;
+    const step = ch.data.labels.length > 1 ? Math.abs(y.getPixelForValue(1) - y.getPixelForValue(0)) : 30;
+    const h = Math.min(step * 0.8, 26);
+    ctx.save();
+    ctx.font = "600 11px system-ui, sans-serif"; ctx.textBaseline = "middle";
+    o.a.forEach((av, i) => {
+      const bv = o.b[i] || 0;
+      const yc = y.getPixelForValue(i);
+      let endPx = bv > 0 ? x.getPixelForValue(bv) : x.left;
+      if (av > 0) {
+        const px = x.getPixelForValue(av);
+        ctx.strokeStyle = "#1f1f1f"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px, yc - h/2); ctx.lineTo(px, yc + h/2); ctx.stroke();
+        endPx = Math.max(endPx, px);
+      }
+      let txt, col;
+      if (!(av > 0) && bv > 0) { txt = "new"; col = "#b35a3c"; }
+      else if (av > 0 && !(bv > 0)) { txt = "removed"; col = "#5a8a3c"; }
+      else if (av > 0) {
+        const d = (bv - av) / av * 100;
+        if (Math.abs(d) < 0.5) { txt = "same"; col = "#8a8a8a"; }
+        else { txt = (d > 0 ? "+" : "−") + Math.abs(d).toFixed(Math.abs(d) < 10 ? 1 : 0) + "%"; col = d > 0 ? "#b35a3c" : "#5a8a3c"; }
+      } else return;
+      ctx.fillStyle = col; ctx.fillText(txt, endPx + 6, yc);
+    });
+    ctx.restore();
+  }
+};
+function renderChart(rows, aRows) {
+  const key = chartMetric;
+  const keyEl = document.getElementById("chartKey");
+  if (keyEl) keyEl.innerHTML = chartType === "doughnut"
+    ? "Outer ring = B (your live edits) · inner ring = A (frozen) · legend % = B's shares"
+    : "Bars = B (your live edits) · <b style=\"color:#1f1f1f\">│</b> = A (frozen) · % = change from A";
+  const aBy = {}; (aRows || []).forEach(r => { aBy[r.op] = r[key]; });
+  const active = rows.filter(r => r.count > 0 || (aRows && aBy[r.op] > 0))
+                     .sort((a,b) => (b[key] || aBy[b.op] || 0) - (a[key] || aBy[a.op] || 0));
   const labels = active.map(r => r.label);
-  const data = active.map(r => r.kwh);
+  const data = active.map(r => r.count > 0 ? r[key] : null);
   const colors = active.map(r => CAT_COLOR[r.cat]);
   const total = data.reduce((a,b) => a+b, 0);
 
@@ -1859,7 +1997,8 @@ function renderChart(rows) {
     };
     chart = new Chart(ctx, {
       type: "doughnut",
-      data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 1, borderColor: "#fff" }] },
+      data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 1, borderColor: "#fff" }]
+        .concat(aRows ? [{ data: active.map(r => aBy[r.op] || 0), backgroundColor: colors.map(c => c + "99"), borderWidth: 1, borderColor: "#fff" }] : []) },
       options: {
         animation: false, responsive: true, maintainAspectRatio: false, cutout: "55%",
         plugins: {
@@ -1880,7 +2019,8 @@ function renderChart(rows) {
           tooltip: {
             callbacks: {
               label: (c) => {
-                const [v,u] = format(c.parsed, "kWh");
+                const [v,u] = format(c.parsed, METRIC_UNIT[key]);
+                if (aRows) return ` ${c.datasetIndex === 0 ? "B" : "A"}: ${v} ${u}`;
                 return ` ${v} ${u}  ·  ${pctStr(c.parsed)}%`;
               }
             }
@@ -1893,21 +2033,31 @@ function renderChart(rows) {
     chart = new Chart(ctx, {
       type: "bar",
       data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4 }] },
+      plugins: [aMarkerPlugin],
       options: {
         indexAxis: "y", animation: false, responsive: true, maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (c) => { const [v,u] = format(c.parsed.x, "kWh"); return ` ${v} ${u}`; }
+              label: (c) => {
+                const [v,u] = format(c.parsed.x, METRIC_UNIT[key]);
+                if (!aRows) return ` ${v} ${u}`;
+                const av = aBy[active[c.dataIndex].op] || 0;
+                const [a1,a2] = format(av, METRIC_UNIT[key]);
+                return [` B: ${v} ${u}`, ` A: ${a1} ${a2}`];
+              }
             }
-          }
+          },
+          aMarkers: aRows ? { a: active.map(r => aBy[r.op] || 0), b: data } : null
         },
+        layout: { padding: { right: aRows ? 52 : 0 } },
         scales: {
           x: {
             type: "logarithmic",
-            title: { display: true, text: "Energy (kWh, log scale)" },
-            ticks: { callback: (v) => { const [val, unit] = format(v, "kWh"); return `${val} ${unit}`; } }
+            title: { display: true, text: `${METRIC_AXIS[key]} (${METRIC_UNIT[key]}, log scale)` },
+            ticks: { maxRotation: 0, autoSkip: true,
+              callback: (v) => { const l = Math.log10(v); if (Math.abs(l - Math.round(l)) > 1e-6) return ""; const [val, unit] = format(v, METRIC_UNIT[key]); return `${val} ${unit}`; } }
           },
           y: { ticks: { font: { size: 11 } } }
         }
@@ -1945,6 +2095,7 @@ function serializeState() {
     if (compareA.dcLocation)                         params.set("a_dc", compareA.dcLocation);
     if (compareA.customCi != null)                   params.set("a_ci", compareA.customCi);
     if (compareA.includeEmbodied)                    params.set("a_e", "1");
+    if (compareA.reasoningMode)                      params.set("a_rm", "1");
     for (const op in compareA.counts) {
       if (compareA.counts[op] > 0) params.set("a_" + op, compareA.counts[op]);
     }
@@ -1970,7 +2121,7 @@ function applyUrlState() {
   catch (e) { return false; }
   if (!params.toString()) return false;
 
-  if (params.has("f"))  freq = params.get("f");
+  if (params.has("f") && FREQ[params.get("f")]) freq = params.get("f");  // ignore invalid values instead of crashing
   if (params.has("r"))  region = params.get("r");
   if (params.has("s"))  subregion = params.get("s");
   if (params.has("dc")) dcLocation = params.get("dc");
@@ -2014,9 +2165,10 @@ function applyUrlState() {
       region: params.get("a_r") || "WORLD",
       subregion: params.get("a_s") || "",
       dcLocation: params.get("a_dc") || "",
-      freq: params.get("a_f") || "day",
+      freq: FREQ[params.get("a_f")] ? params.get("a_f") : "day",  // ignore invalid values instead of crashing
       customCi: params.has("a_ci") ? parseFloat(params.get("a_ci")) : null,
       includeEmbodied: params.get("a_e") === "1",
+      reasoningMode: params.get("a_rm") === "1",
       modelChoices: {},
     };
     for (const op in OPS) {
@@ -2197,6 +2349,7 @@ if (!applyUrlState()) {
   detect();
 }
 initEvents();
+initMetricSelect();
 applyFreqCopy();
 applyScope();
 applyCompareUI();
