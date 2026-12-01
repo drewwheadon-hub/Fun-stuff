@@ -174,7 +174,7 @@ Click a preset to populate all sliders with representative usage patterns:
 
 ## Comparison & Sharing
 
-- **Compare**: Click "📊 Compare" to freeze your current scenario as **A**. Edit anything to see **B** compared against it. Shows deltas in energy, CO₂, and water.
+- **Compare**: Click "📊 Compare" to freeze your current scenario as **A**. Edit anything to see **B** compared against it. Shows deltas in energy, CO₂, and water. The chart shows B as bars with A as a black tick and a per-row % change (or "new" / "removed" / "same"), and the banner lists exactly what changed between A and B. Click the Energy, CO₂e, or Water card to switch the chart to that metric (useful for location comparisons, where energy doesn't change).
 - **Share**: Click "🔗 Copy share link" to generate a URL encoding all your choices (sliders, models, region, frequency, scope). Paste to share your exact scenario.
 - **Reset**: Click "↻ Reset" to restore all sliders and selections to defaults.
 
